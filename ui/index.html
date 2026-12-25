@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob: mediastream:; style-src 'self'; worker-src 'self' blob:">
+<title>Laugh or you're fired</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="lobby">
+  <div class="intro">
+    <h1>Your boss wants to tell you a joke.</h1>
+    <p class="lead">Laugh at the jokes. Keep a straight face for everything else. HR gives you one warning, then you're fired.</p>
+    <h2>Before the camera starts</h2>
+    <ul>
+      <li>The camera follows your mouth and your chest. That's how the game knows you laughed.</li>
+      <li>You're never shown. The call sees a grey square with a cartoon mouth.</li>
+      <li>Your video is read on this laptop. The game saves nothing and never uses the microphone.</li>
+      <li>Presage, the software that reads the camera, checks its licence key online. Its usage reports are off.</li>
+      <li>It's only a game. It can't tell how you feel.</li>
+    </ul>
+    <div class="buttons">
+      <button id="join" class="main">Turn on the camera and join</button>
+      <button id="join-keys">Join without a camera</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+
+<main id="call" hidden>
+  <header>
+    <h1>All hands with Greg</h1>
+    <div class="buttons">
+      <button id="mute" aria-pressed="false">Mute Greg</button>
+      <button id="leave">Leave call</button>
+    </div>
+  </header>
+  <section id="stage" aria-label="Greg"></section>
+  <p id="caption" aria-live="polite"></p>
+  <section id="team" aria-label="Coworkers"></section>
+  <section id="you" aria-label="You">
+    <figure class="tile">
+      <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="off" d="M0 0h320v200H0z"/><circle class="initials" cx="160" cy="84" r="74"/><text x="160" y="50">You</text><g transform="translate(160 88) scale(1.6)"><path id="your-lips" class="lips"/></g></svg>
+      <figcaption id="your-name">Camera off</figcaption>
+    </figure>
+    <div class="chest">
+      <canvas id="chest" width="760" height="120" role="img" aria-label="Your chest line"></canvas>
+      <p id="chest-label">Your chest, live</p>
+    </div>
+  </section>
+  <section id="hr" aria-label="Messages from HR" aria-live="assertive"></section>
+  <div id="over" hidden>
+    <h2 id="over-title" tabindex="-1"></h2>
+    <p id="over-text"></p>
+    <button id="again" class="main"></button>
+  </div>
+</main>
+<script src="../dist/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+@font-face { font-family: Figtree; src: url(figtree.woff2) format('woff2'); font-weight: 300 900; }
+:root {
+  color-scheme: dark;
+  --ground: #17211f; --panel: #22302d; --panel-up: #2f413d; --ink: #eef4f0; --soft: #b3c4bd; --accent: #ffd166; --on-accent: #2a2106;
+  --r: 10px; --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.5 Figtree, sans-serif; accent-color: var(--accent); }
+::selection { background: var(--accent); color: var(--on-accent); }
+h1, h2, p, figure { margin: 0; }
+button {
+  font: inherit; font-weight: 600; color: var(--ink); background: var(--panel-up); border: 0; border-radius: var(--r); padding: 10px 18px; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms;
+}
+button.main { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) { button:hover:enabled { background: #3b514c; } button.main:hover:enabled { background: #ffdf94; } }
+button:active:enabled { transform: scale(0.97); }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+
+#lobby { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 56px; align-items: center; padding: 40px 56px; }
+#lobby h1 { font-size: 50px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 750; text-wrap: balance; }
+#lobby .lead { font-size: 20px; margin-top: 16px; max-width: 34em; }
+#lobby h2 { font-size: 17px; font-weight: 700; margin-top: 30px; }
+#lobby ul { margin: 8px 0 28px; padding-left: 20px; color: var(--soft); max-width: 60ch; }
+#lobby li + li { margin-top: 5px; }
+#lobby li::marker { color: var(--soft); }
+#status { min-height: 52px; margin-top: 16px; font-weight: 600; }
+#lobby .tile { height: min(72vh, 560px); }
+
+#call { height: 100dvh; display: grid; padding: 14px 18px 18px; gap: 12px;
+  grid-template: 'head head' auto 'stage team' auto 'stage you' minmax(0, 1fr) 'caption hr' 140px / minmax(0, 1fr) 380px; }
+header { grid-area: head; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 18px; font-weight: 650; }
+header button { padding: 7px 14px; font-size: 15px; }
+#stage { grid-area: stage; min-height: 0; }
+#caption { grid-area: caption; align-self: center; font-size: 30px; line-height: 1.3; font-weight: 600; text-wrap: balance; max-width: 26em; }
+#team { grid-area: team; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#team .tile { height: auto; aspect-ratio: 16 / 10; }
+#you { grid-area: you; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) 104px; gap: 10px; }
+#hr { grid-area: hr; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; }
+
+.tile { position: relative; height: 100%; min-height: 0; border-radius: var(--r); overflow: hidden; background: #0e1413; }
+.tile svg { display: block; width: 100%; height: 100%; transition: opacity 260ms var(--ease-out); }
+.tile figcaption { position: absolute; left: 8px; bottom: 8px; padding: 2px 9px; border-radius: 6px; background: #101816d9; font-size: 14px; font-weight: 600; }
+/* The tall tile cuts the room off, so it only shows the wall. */
+#lobby .room { display: none; }
+.tile.speaking::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; }
+.tile.gone svg { opacity: 0; }
+.tile.gone figcaption { inset: 0; display: grid; place-items: center; text-align: center; padding: 12px; background: none; font-size: 15px; }
+#stage .tile.gone figcaption { font-size: 34px; }
+.lips { fill: #5b1f27; stroke: #5b1f27; stroke-width: 4; stroke-linejoin: round; }
+.eyes { fill: #26201d; }
+.eyes-shut { display: none; fill: none; stroke: #26201d; stroke-width: 4; stroke-linecap: round; }
+[data-mood='laugh'] .eyes { display: none; }
+[data-mood='laugh'] .eyes-shut { display: block; }
+
+#you .tile:not(.gone) { background: #4a5754; }
+#you .off { fill: #4a5754; }
+#you .initials { fill: #5f6f6b; }
+#you text { fill: var(--ink); font: 700 24px Figtree; text-anchor: middle; }
+#you .lips { fill: #1d2624; stroke: #1d2624; }
+.chest { display: grid; grid-template-rows: 1fr auto; min-width: 0; background: var(--panel); border-radius: var(--r); padding: 10px 12px 7px; }
+.chest canvas { width: 100%; height: 100%; min-height: 0; }
+#chest-label { font-size: 14px; color: var(--soft); }
+
+.note { background: var(--ink); color: #1b2724; border-radius: var(--r); padding: 12px 16px; }
+.note strong { display: block; font-size: 14px; color: #475a54; }
+.note p { font-size: 19px; line-height: 1.3; font-weight: 650; }
+.note p + p { font-size: 16px; font-weight: 500; margin-top: 4px; }
+
+#over { grid-area: stage; z-index: 1; display: grid; align-content: center; justify-items: start; gap: 14px; padding: 48px; border-radius: var(--r); background: #0e1413; }
+#over h2 { font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 750; max-width: 12em; text-wrap: balance; }
+#over h2:focus { outline: none; }
+#over p { font-size: 20px; max-width: 34em; margin-bottom: 8px; }
+
+.test { max-width: 900px; margin: 0 auto; padding: 40px 24px; display: grid; gap: 18px; }
+.test canvas { width: 100%; height: 160px; background: var(--panel); border-radius: var(--r); }
+#hint { font-weight: 650; font-size: 20px; }
+.soft { color: var(--soft); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A laugh shakes the chest about 4.6 times a second. */
+  [data-mood='laugh'] .body { animation: shake 217ms ease-in-out infinite; }
+  @keyframes shake { 50% { transform: translateY(5px); } }
+  .note, #over { transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
+  @starting-style { .note { opacity: 0; transform: translateY(10px); } #over { opacity: 0; } }
+}
+@media (max-width: 1080px) {
+  #lobby { grid-template-columns: 1fr; } #lobby .tile { display: none; }
+  #call { grid-template-columns: minmax(0, 1fr) 330px; }
+}
