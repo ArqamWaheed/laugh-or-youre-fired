@@ -1,0 +1,19 @@
+{
+  "name": "laugh-or-youre-fired",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your boss tells terrible jokes on a video call. Laugh, or you're fired.",
+  "license": "MIT",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild ui/app.js ui/laugh-test.js --bundle --format=iife --outdir=dist --log-level=warning",
+    "start": "npm run build && env -u ELECTRON_RUN_AS_NODE electron .",
+    "laugh-test": "npm run build && env -u ELECTRON_RUN_AS_NODE electron . --laugh-test",
+    "score": "node scripts/score.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=22.12" },
+  "dependencies": { "@smartspectra/node-sdk": "3.5.0" },
+  "devDependencies": { "electron": "45.8.2", "esbuild": "0.28.2" }
+}
