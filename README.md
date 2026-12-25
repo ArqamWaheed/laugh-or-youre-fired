@@ -6,6 +6,14 @@ The webcam follows your mouth and your chest through [Presage SmartSpectra](http
 
 **Status:** early. The whole game plays from start to end. The laugh rule has only been tested on made-up signals, so its numbers are still guesses.
 
+## What Presage does in the game
+
+Remove Presage and there's no game left, only the space bar.
+
+- **Your mouth** (face points) decides every round: when you started laughing and when you stopped. The team keeps laughing for as long as you do. When Greg is being sad, everyone looks at you as soon as your mouth starts to go.
+- **Your chest** (the live chest line) moves the shoulders of your grey cartoon and draws the line under it. The part where you laughed turns white.
+- **The camera checks** tell you what to fix: too dark, too close, chest out of view. If you disappear mid-joke, Greg starts that one again.
+
 ## Run it
 
 You need Node 22.12 or newer, a webcam that gives about 25 pictures a second, and a key from [Presage](https://physiology.presagetech.com). Linux, Windows, or a Mac with Apple silicon.
@@ -16,14 +24,16 @@ cp .env.example .env    # then put your key in .env
 npm start
 ```
 
-Sit so the camera sees your face and upper chest. Greg lets you in after about six seconds of straight face, which the game uses to learn what your mouth looks like at rest.
+On Windows, copy the file with `copy .env.example .env`. The SDK needs 64-bit Windows, or a Linux with glibc 2.35 or newer (Ubuntu 22.04 and later).
+
+Sit so the camera sees your face and upper chest. Greg lets you in after about six seconds of straight face, which the game uses to learn what your mouth looks like at rest. Then you do one practice laugh that doesn't count.
 
 No key or no webcam? Choose "Join without a camera" and hold the space bar to laugh.
 
 ## How it decides
 
 1. A laugh starts when your mouth is wider and more open than your straight face for about a third of a second. Both are measured against the distance between your eyes, so sitting closer doesn't count as laughing.
-2. On a joke, the laugh has to start after the punchline begins and within about four seconds of it ending. On a sad story, any laugh is a mistake.
+2. On a joke, the laugh has to start as the punchline begins or after it, and within about four seconds of it ending. On a sad story, any laugh is a mistake.
 3. HR forgives one mistake.
 4. If the camera loses you, Greg starts that round again and you aren't blamed.
 
@@ -36,12 +46,12 @@ The rules are in [`src/laugh.js`](src/laugh.js) and [`src/rounds.js`](src/rounds
 - The camera is off until you press the button, and it turns off when the call ends.
 - The video is handled on your laptop. The game never shows it, saves it or uses the microphone.
 - The game asks Presage only for chest movement and face points. It doesn't ask for pulse, breathing rate or expressions.
-- Presage checks your key online. The SDK's own usage reports are switched off.
+- Presage's SDK goes online to check your key and count how long the camera ran, for billing. Its optional diagnostic reports (telemetry) are switched off. It keeps a small cache folder, on Linux `~/.cache/laugh-or-youre-fired/SmartSpectraSDK`, which you can delete.
 - This is a game. It says nothing about your health or how you feel.
 
 ## The laugh test
 
-`npm run laugh-test` opens a separate recorder. Watch something funny, laugh for real about 10 times and fake it about 10 times, and press R or F after each one. It saves the chest line and your mouth size as numbers in `sessions/`, on your laptop. Delete that folder to remove them.
+`npm run laugh-test` opens a separate recorder. Watch something funny, laugh for real about 10 times and fake it about 10 times, and press R or F after each one. It saves numbers with their times in `sessions/`, on your laptop: the chest line, your mouth's width and opening, camera warnings and the marks you made. No pictures. Delete that folder to remove them.
 
 ```bash
 npm run score -- sessions/<file>.jsonl
@@ -57,4 +67,4 @@ Your chest line is measured. Everyone else on the call is a cartoon, and Greg's 
 
 ## Credits
 
-Chest and face signals by Presage SmartSpectra. Voices made with [Piper](https://github.com/OHF-Voice/piper1-gpl), using the public domain `norman` voice and the CC0 `joe` voice. The [Figtree](https://github.com/erikdkennedy/figtree) font is under the SIL Open Font License. The pizza joke is an old one, usually told about musicians. AI tools helped build this. MIT licence.
+Chest and face signals by Presage SmartSpectra. Voices made with [Piper](https://github.com/OHF-Voice/piper1-gpl), using the public domain `norman` voice and the CC0 `joe` voice. Sound effects made in code with earshot. The [Figtree](https://github.com/erikdkennedy/figtree) font is under the SIL Open Font License. The pizza joke is an old one, usually told about musicians. AI tools helped build this. MIT licence.

@@ -1,4 +1,4 @@
-// The script, and what happens to you. `wait` is the silence after a line, in seconds.
+// The script, and what happens to you. `wait` is the silence after a line, in seconds. `sound` is what you hear in it.
 
 const PIZZA = 'A pizza can feed a family of four.';
 
@@ -14,7 +14,7 @@ export const ROUNDS = [
   ] },
   { id: 'divorce', laugh: false, caught: "You laughed at Greg's divorce.", lines: [
     { say: 'My wife left me on Sunday.', wait: 2 },
-    { say: 'She took the dog.', wait: 2.6 },
+    { say: 'She took the dog.', wait: 2.6, takesDog: true, sound: 'cough' },
     { say: 'The dog looked relieved.' },
   ] },
   { id: 'pension', laugh: false, caught: 'You laughed at your own pension.', lines: [
@@ -23,7 +23,7 @@ export const ROUNDS = [
   ] },
   { id: 'birthday', laugh: false, caught: "You laughed at Greg's birthday.", lines: [
     { say: "It's my birthday today.", wait: 1.4 },
-    { say: "Nobody said anything. It's fine.", wait: 1.2 },
+    { say: "Nobody said anything. It's fine.", wait: 2.8, sound: 'pingpong' },
     { say: "I bought my own cake. It says 'Team'." },
   ] },
   { id: 'again', laugh: true, lines: [
@@ -40,6 +40,7 @@ export const ENDING = [
 
 export const LAUGH_WINDOW_S = 4; // after the punchline
 export const STRAIGHT_WINDOW_S = 2.5; // after the last sad line
+export const EARLY_OK_S = 0.3; // people start to laugh as the punchline starts
 export const WARNINGS = 1; // mistakes HR forgives
 
 /**
@@ -51,7 +52,7 @@ export function judge(round, { start, punch, end, laughs, chest = null }) {
   if (!round.laugh) {
     return mine.length ? { ok: false, text: round.caught } : { ok: true, text: 'Correct. That was not a joke.' };
   }
-  if (mine.some((t) => t < punch)) return { ok: false, text: 'You laughed before the punchline. Greg noticed.' };
+  if (mine.some((t) => t < punch - EARLY_OK_S)) return { ok: false, text: 'You laughed before the punchline. Greg noticed.' };
   if (!mine.length) return { ok: false, text: "You didn't laugh. Greg noticed." };
   if (chest === false) return { ok: false, text: "Your face laughed. Your chest didn't. HR would like a word." };
   return { ok: true, text: 'Convincing. You may keep your dental.' };

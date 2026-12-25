@@ -11,6 +11,7 @@ test('a joke needs a laugh after the punchline', () => {
   assert.match(judge(joke, at([])).text, /didn't laugh/);
   assert.match(judge(joke, at([4])).text, /before the punchline/);
   assert.equal(judge(joke, at([4, 6])).ok, false);
+  assert.equal(judge(joke, at([4.8])).ok, true);
 });
 
 test('a laugh left over from the round before does not count', () => {

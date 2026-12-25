@@ -52,6 +52,28 @@ test('it will not learn from a face it hardly saw', () => {
   assert.equal(d.learn(0, 5), false);
 });
 
+test('it will not learn from a moving mouth, and gets over a smile it learned by mistake', () => {
+  const d = new LaughDetector();
+  for (let i = 0; i < 150; i++) d.mouth(i / 30, i % 60 < 30 ? LAUGH : STRAIGHT);
+  assert.equal(d.learn(0, 5), false);
+  const smiled = run({ face: (t) => (t < 5 || during(t, [[12, 14]]) ? LAUGH : STRAIGHT) });
+  assert.equal(smiled.laughs.length, 1);
+});
+
+test('a slow camera still gives a usable chest', () => {
+  const at13 = Array.from({ length: 13 * 4 }, (_, i) => ({ t: i / 13, v: breath(i / 13) }));
+  assert.ok(shake(at13, 0, 4) > 0);
+});
+
+test('the chest at rest can be learned after the face', () => {
+  const d = new LaughDetector();
+  for (let i = 0; i < 150; i++) d.mouth(i / 30, STRAIGHT);
+  assert.equal(d.learn(0, 5), true);
+  assert.equal(d.rest, null);
+  for (let i = 150; i < 450; i++) d.chest(i / 30, breath(i / 30));
+  assert.equal(d.learnChest(6, 14), true);
+});
+
 test('the chest shakes in a real laugh, at any scale or upside down, and not in a deep breath', () => {
   for (const scale of [1, -1, 0.002]) {
     const d = run({ chest: (t) => scale * (breath(t) + shaking(t, 10, 12)) });
@@ -104,4 +126,19 @@ test('the laugh test refuses to answer from too little', () => {
   assert.ok(score([]).problem);
   const lines = recording(0.01).filter((l) => l.k !== 'mark' || l.t < 100);
   assert.match(score(lines).problem, /Too few/);
+});
+
+test('lopsided or double marks cannot pass the laugh test', () => {
+  const lines = recording(0.01), reals = lines.filter((l) => l.k === 'mark' && l.kind === 'real');
+  assert.match(score(lines.filter((l) => l.k !== 'mark' || l.kind === 'real' || l.t < 60)).problem, /Too few/);
+  // The same real laughs pressed twice: the second press has nothing left to measure.
+  const twice = score([...lines, ...reals.map((l) => ({ ...l, t: l.t + 0.3 }))]);
+  assert.deepEqual([twice.marks, twice.noChest], [30, 10]);
+});
+
+test('a still fake laugh does not borrow the shaking of the real one before it', () => {
+  const lines = [{ k: 'rest', from: 0, to: 15 }, { k: 'mark', t: 22, kind: 'real' }, { k: 'mark', t: 24.5, kind: 'fake' }];
+  for (let i = 0; i < 30 * 30; i++) lines.push({ k: 'mouth', t: i / 30, ...STRAIGHT }, { k: 'chest', t: i / 30, v: breath(i / 30) + shaking(i / 30, 19.5, 21.4) });
+  const [real, fake] = score(lines).all;
+  assert.ok(real.times > 5 && fake.times < 2.5, `${real.times} ${fake.times}`);
 });
