@@ -4,6 +4,10 @@ Your boss, Greg, tells terrible jokes on a video call. Laugh, or you're fired. L
 
 The webcam follows your mouth and your chest through [Presage SmartSpectra](https://smartspectra.presagetech.com/docs/nodejs). On the call you're a grey square with a cartoon mouth that copies yours, and a live line of your chest underneath.
 
+![The game's call window. Greg has just said "The dog looked relieved." and everyone still on the call is looking at the grey You square, which is laughing. A yellow chest line below it turns white where the laugh began.](docs/stare.png)
+
+*Caught laughing at Greg's divorce. The player here is an AI-generated clip, fed to the game as its camera and read by Presage.*
+
 **Tested:** the laugh rule has been checked on one recording of one person: it saw all 10 real laughs and 4 of 10 fake ones. Other faces may differ.
 
 ## What Presage does in the game
