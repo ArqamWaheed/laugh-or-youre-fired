@@ -39,6 +39,7 @@ test('a twitch, an open mouth or a closed smile is not a laugh', () => {
 test('a short dip in one laugh is still one laugh, and a later one is new', () => {
   assert.equal(run({ face: laughAt([10, 11], [11.2, 12]) }).laughs.length, 1);
   assert.equal(run({ face: laughAt([10, 11], [13, 14]) }).laughs.length, 2);
+  assert.equal(run({ face: laughAt([10, 11], [11.4, 12.4]) }).laughs.length, 2);
 });
 
 test('a mouth wobbling at the edge of a laugh is one laugh', () => {

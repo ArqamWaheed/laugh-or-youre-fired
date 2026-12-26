@@ -1,16 +1,16 @@
 // Tells when someone laughs, from two signals: the mouth (face points) and the chest line.
 // The mouth says when. The chest says whether the body joined in, but only if a real recording showed it can tell.
 
-// Starting guesses. `npm run laugh-test`, then `npm run score`, gives the chest numbers from a real recording.
+// Checked against one recording of one person, 10 real laughs and 10 fake. `npm run laugh-test`, then `npm run score`, checks the chest on yours.
 export const SETTINGS = {
   wider: 1.12, // mouth width against your straight face
   opener: 0.06, // extra lip gap, as a share of the distance between the eyes
   letGo: 0.5, // a laugh lasts until the mouth is back under this share of both, so it can't flicker at the edge
   holdS: 0.35, // shorter than this is a twitch
   steady: 0.08, // a straight face may change this much, as a share of its width, while it is being learned
-  calmS: 0.5, // back to normal this long before a new laugh can start
+  calmS: 0.3, // back to normal this long before a new laugh can start. At 0.5 a leftover grin hid the next laugh
   chestShake: 2.5, // how many times shakier than a resting chest
-  chestCanTell: false, // stays off until the laugh test gets 8 of 10 right on laughs it wasn't tuned on
+  chestCanTell: false, // the recording got 6 of 10 right on laughs it wasn't tuned on. It needs 8
 };
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];

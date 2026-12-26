@@ -4,7 +4,7 @@ Your boss, Greg, tells terrible jokes on a video call. Laugh, or you're fired. L
 
 The webcam follows your mouth and your chest through [Presage SmartSpectra](https://smartspectra.presagetech.com/docs/nodejs). On the call you're a grey square with a cartoon mouth that copies yours, and a live line of your chest underneath.
 
-**Status:** early. The whole game plays from start to end. The laugh rule has only been tested on made-up signals, so its numbers are still guesses.
+**Status:** early. The whole game plays from start to end. The laugh rule has been checked on one recording of one person: it saw all 10 real laughs and 4 of 10 fake ones. Other faces may differ.
 
 ## What Presage does in the game
 
@@ -37,7 +37,7 @@ No key or no webcam? Choose "Join without a camera" and hold the space bar to la
 3. HR forgives one mistake.
 4. If the camera loses you, Greg starts that round again and you aren't blamed.
 
-The game can also compare your chest with your mouth, to catch a fake laugh. That check is switched off. It stays off until a recording of real and fake laughs shows the chest line can tell them apart.
+The game can also compare your chest with your mouth, to catch a fake laugh. That check is switched off. In our one recording of 10 real and 10 fake laughs, the chest rule was set on half and got 6 of the other 10 right. It needs 8, so the game doesn't claim to spot a fake.
 
 The rules are in [`src/laugh.js`](src/laugh.js) and [`src/rounds.js`](src/rounds.js).
 
