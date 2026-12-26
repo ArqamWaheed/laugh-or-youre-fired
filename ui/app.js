@@ -1,5 +1,5 @@
 import { LaughDetector } from '../src/laugh.js';
-import { EARLY_OK_S, ENDING, LAUGH_WINDOW_S, ROUNDS, STRAIGHT_WINDOW_S, WARNINGS, judge } from '../src/rounds.js';
+import { EARLY_OK_S, ENDING, LAUGH_WINDOW_S, ROUNDS, STRAIGHT_WINDOW_S, WARNINGS, judge, review } from '../src/rounds.js';
 import { openCamera } from './camera.js';
 import { drawChest } from './chest-line.js';
 import { Person, ease, mouthPath } from './people.js';
@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const now = () => Date.now() / 1000;
 
 const LEARN_S = 6; // straight face before Greg lets you in
-const CHEST_WAIT_S = 40; // the chest line can start this long after the camera
+const CHEST_WAIT_S = 20; // the chest line can start late. After this long, Greg starts without it
 const PROBLEM_S = 1; // shorter camera warnings are flicker
 const CALM_S = 1; // quiet needed before the next round, so one laugh can't cost you two
 const LATE_S = 1; // a laugh and the chest line reach the game this late
@@ -152,8 +152,10 @@ async function playRound(round) {
     await wait(3);
     return playRound(round);
   }
-  const chest = laughed && round.laugh ? game.chestLaughed(laughed, Math.max(end, laughed + 1.5)) : null;
-  return judge(round, { start, punch, end, laughs: game.laughs(), chest });
+  const chestOf = (read) => (laughed && round.laugh ? read(laughed, Math.max(end, laughed + 1.5)) : null);
+  const seen = { start, punch, end, laughs: game.laughs() };
+  game.review.push([round.about, review(round, { ...seen, times: chestOf(game.chestTimes) })]);
+  return judge(round, { ...seen, chest: chestOf(game.chestLaughed) });
 }
 
 /** One laugh that can't cost you anything, so you know it works before it counts. */
@@ -245,6 +247,11 @@ function finish(title, text, button) {
   $('caption').textContent = '';
   $('over-title').textContent = title;
   $('over-text').textContent = text;
+  $('over-review').replaceChildren(...game.review.flat().map((words, i) => {
+    const el = document.createElement(i % 2 ? 'dd' : 'dt');
+    el.textContent = words;
+    return el;
+  }));
   $('again').textContent = game.detector ? `${button} with the camera` : button;
   $('progress').textContent = '';
   $('over').hidden = false;
@@ -274,7 +281,7 @@ function newGame() {
   // Whoever left in your last games is still gone, until the team runs out.
   const team = TEAM.map((id) => new Person(id)), turn = plays % TEAM.length;
   team.slice(0, turn).forEach((p) => p.leave());
-  return { stop: new AbortController(), team, quiet: team[turn], greg: new Person('greg'), points: [], marks: [], blind: false };
+  return { stop: new AbortController(), team, quiet: team[turn], greg: new Person('greg'), points: [], marks: [], review: [], blind: false };
 }
 
 function enterCall() {
@@ -310,11 +317,11 @@ const withCamera = async (g) => {
   const d = g.detector = new LaughDetector();
   let lastSeen = 0, problemSince = null;
   Object.assign(g, {
-    usesChest: d.s.chestCanTell,
     laughs: () => d.laughs,
     isLaughing: () => d.laughing,
     isBlind: () => now() - lastSeen > 1.5,
     chestLaughed: (from, to) => d.chestLaughed(from, to),
+    chestTimes: (from, to) => d.chestTimes(from, to),
   });
   const close = await openCamera({
     signal: g.stop.signal,
@@ -345,7 +352,6 @@ const withCamera = async (g) => {
     hint = 'Your mouth moved. ';
     from = now();
   }
-  if (!g.usesChest) return;
   for (let from = now(); !d.rest && now() - opened < CHEST_WAIT_S;) {
     status('Waiting for your chest line. Breathe normally.');
     await wait(1);
@@ -355,7 +361,7 @@ const withCamera = async (g) => {
 
 const withKeys = async (g) => {
   g.keyLaughs = [];
-  Object.assign(g, { usesChest: false, laughs: () => g.keyLaughs, isLaughing: () => Boolean(g.keyDown), isBlind: () => false, chestLaughed: () => null });
+  Object.assign(g, { laughs: () => g.keyLaughs, isLaughing: () => Boolean(g.keyDown), isBlind: () => false, chestLaughed: () => null, chestTimes: () => null });
 };
 function key(down) {
   if (!game?.keyLaughs || game.keyDown === down) return;

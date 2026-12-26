@@ -4,7 +4,7 @@ Your boss, Greg, tells terrible jokes on a video call. Laugh, or you're fired. L
 
 The webcam follows your mouth and your chest through [Presage SmartSpectra](https://smartspectra.presagetech.com/docs/nodejs). On the call you're a grey square with a cartoon mouth that copies yours, and a live line of your chest underneath.
 
-**Status:** early. The whole game plays from start to end. The laugh rule has been checked on one recording of one person: it saw all 10 real laughs and 4 of 10 fake ones. Other faces may differ.
+**Tested:** the laugh rule has been checked on one recording of one person: it saw all 10 real laughs and 4 of 10 fake ones. Other faces may differ.
 
 ## What Presage does in the game
 
@@ -12,6 +12,7 @@ Remove Presage and there's no game left, only the space bar.
 
 - **Your mouth** (face points) decides every round: when you started laughing and when you stopped. The team keeps laughing for as long as you do. When Greg is being sad, everyone looks at you as soon as your mouth starts to go.
 - **Your chest** (the live chest line) moves the shoulders of your grey cartoon and draws the line under it. The part where you laughed turns white.
+- **Your performance review** at the end shows what was measured: how far into each punchline you laughed, and how much your chest shook compared with at rest. It's a reading, not a verdict on whether you meant it.
 - **The camera checks** tell you what to fix: too dark, too close, chest out of view. If you disappear mid-joke, Greg starts that one again.
 
 ## Run it
